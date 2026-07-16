@@ -1,19 +1,18 @@
 // SilenceEvolution
 // Copyright (C) 2026 Oscar Alvarez Gonzalez
 
-import { SessionContext } from "@admin/Admin.tsx";
-import { fetcher, UsersContext, type User } from "@admin/users";
+import AppCx from "@admin/AppCx";
 
-import AlertBox, {
-    type AlertStruct,
-} from "@admin/components/AlertContainer.tsx";
+import { type User } from "@admin/users";
+
+import AlertBox, { type AlertStruct } from "@admin/components/AlertContainer";
 import Modal from "@admin/components/Modal";
+import SearchButton from "@admin/components/SearchButton";
 import { SortableColumnCell } from "@admin/components/List";
 
 import {
     children,
     createEffect,
-    createResource,
     createSignal,
     Index,
     on,
@@ -28,9 +27,9 @@ import { A, useNavigate, type RouteSectionProps } from "@solidjs/router";
 import { filter, pipe, sortBy } from "remeda";
 
 export default (props: RouteSectionProps) => {
-    const session_context = useContext(SessionContext);
+    const app_cx = useContext(AppCx)!;
 
-    if (!session_context) throw new Error("Can't find user's context");
+    const [users, { refetch }] = app_cx.get_resource("users");
 
     const navigate = useNavigate();
 
@@ -44,16 +43,14 @@ export default (props: RouteSectionProps) => {
     const [get_table_sort, set_table_sort] = createSignal<{
         field: keyof any;
         order: "asc" | "desc";
-    }>({ field: "id", order: "asc" });
+    }>({ field: "name", order: "asc" });
 
     // Search field.
     const [get_search, set_search] = createSignal<string | undefined>(
         undefined,
     );
 
-    // Load users.
-    const [users, { refetch }] = createResource(fetcher);
-
+    // Rendered list.
     const [users_list, set_users_list] = createSignal<Array<User>>(new Array());
 
     const resolved_children = children(() => props.children);
@@ -104,52 +101,9 @@ export default (props: RouteSectionProps) => {
                     <div class="flex not-lg:flex-col not-lg:gap-3 items-center w-full">
                         <h1 class="text-4xl font-bold">Users</h1>
                         <div class="flex gap-2 self-end text-right ml-auto items-center *:rounded-2xl">
-                            <button
-                                class="btn text-sm self-end text-right ml-auto"
-                                classList={{
-                                    "btn-primary":
-                                        get_search() !== undefined &&
-                                        get_search()?.length !== 0,
-                                }}
-                                popovertarget="search-dropdown"
-                                style="anchor-name:--search-dropdown"
-                            >
-                                <span class="material-symbols-outlined">
-                                    search
-                                </span>
-                            </button>
-                            <ul
-                                id="search-dropdown"
-                                class="dropdown menu w-64 rounded-box bg-base-200/25 border-base-300 border backdrop-blur-sm backdrop-brightness-110 shadow-lg opacity-0 [&:popover-open]:opacity-100 starting:opacity-0 transition-all transition-discrete duration-200"
-                                classList={{
-                                    hidden: resolved_children() !== undefined,
-                                }}
-                                style="position-anchor:--search-dropdown; inset: auto; align-self: anchor-center; justify-self: anchor-left; margin: 0.5rem;"
-                                onMouseLeave={(event) =>
-                                    (
-                                        event.currentTarget as HTMLUListElement
-                                    ).togglePopover()
-                                }
-                                popover
-                            >
-                                <li>
-                                    <input
-                                        class="input"
-                                        placeholder="Search"
-                                        onInput={(event) =>
-                                            set_search(
-                                                event.currentTarget.value ??
-                                                    undefined,
-                                            )
-                                        }
-                                        onFocus={(event) => {
-                                            event.currentTarget.value = "";
-                                            set_search(undefined);
-                                        }}
-                                        autofocus
-                                    ></input>
-                                </li>
-                            </ul>
+                            <SearchButton
+                                search={[get_search, set_search]}
+                            ></SearchButton>
                             <button
                                 class="btn text-sm self-end text-right ml-auto"
                                 onClick={refetch}
@@ -186,16 +140,7 @@ export default (props: RouteSectionProps) => {
                         </div>
                     }
                 >
-                    <Modal parent_path="/users">
-                        <UsersContext.Provider
-                            value={{
-                                users: users()!,
-                                refetch: refetch,
-                            }}
-                        >
-                            {props.children}
-                        </UsersContext.Provider>
-                    </Modal>
+                    <Modal parent_path="/users">{props.children}</Modal>
 
                     <div
                         class="overflow-x-auto transition-all transition-discrete duration-500 starting:opacity-0 starting:scale-95"
@@ -244,8 +189,8 @@ export default (props: RouteSectionProps) => {
                                         <Portal mount={table_container!}>
                                             <div class="flex my-8 justify-center items-center text-center">
                                                 <p class="text-sm font-light">
-                                                    No users found with matching
-                                                    criteria.
+                                                    No users found with the
+                                                    matching criteria.
                                                 </p>
                                             </div>
                                         </Portal>
