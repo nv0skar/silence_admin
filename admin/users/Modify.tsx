@@ -56,6 +56,7 @@ export default (_: RouteSectionProps) => {
                 const value = req[field as keyof User];
                 if (
                     field !== "role" &&
+                    field !== "password" && // an empty password keeps the current one.
                     (value === undefined || value?.toString().length === 0)
                 )
                     delete req[field as keyof User];
@@ -205,10 +206,9 @@ export default (_: RouteSectionProps) => {
                                 name="password"
                                 type="password"
                                 class="input peer validator"
-                                placeholder="Password"
-                                value={user() ? user()!.password : ""}
+                                placeholder={user() ? "Unchanged" : "Password"}
                                 minLength="4"
-                                required={user === undefined}
+                                required={user() === undefined}
                             />
                             <p class="text-error pt-1 hidden peer-not-placeholder-shown:peer-invalid:peer-focus:block">
                                 Password must have 4 characters or more.

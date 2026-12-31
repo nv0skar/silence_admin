@@ -10,7 +10,7 @@ export interface User {
     name: string;
     email: string;
     role?: string;
-    password: string;
+    password?: string;
 }
 
 export type UsersContext = ResourceReturn<Array<User>, any>;

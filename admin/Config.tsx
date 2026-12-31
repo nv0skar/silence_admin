@@ -15,8 +15,6 @@ import {
 
 import { type RouteSectionProps } from "@solidjs/router";
 
-import { pipe, entries, find } from "remeda";
-
 export type ConfigContext = ResourceReturn<ConfigStruct, any>;
 
 export interface ConfigStruct {
@@ -105,35 +103,24 @@ export default (props: RouteSectionProps) => {
             databases_conn: {
                 main: {
                     host: form_data["db_host"]?.toString().toLowerCase(),
-                    username: form_data["db_username"]
-                        ?.toString()
-                        .toLowerCase(),
-                    password: form_data["db_password"]
-                        ?.toString()
-                        .toLowerCase(),
-                    db: form_data["db_name"]?.toString().toLowerCase(),
+                    username: form_data["db_username"]?.toString(),
+                    password: form_data["db_password"]?.toString(),
+                    db: form_data["db_name"]?.toString(),
                 },
                 internal: {
                     host: form_data["internal_db_host"]
                         ?.toString()
                         .toLowerCase(),
-                    username: form_data["internal_db_username"]
-                        ?.toString()
-                        .toLowerCase(),
-                    password: form_data["internal_db_password"]
-                        ?.toString()
-                        .toLowerCase(),
-                    db: form_data["internal_db_name"]?.toString().toLowerCase(),
+                    username: form_data["internal_db_username"]?.toString(),
+                    password: form_data["internal_db_password"]?.toString(),
+                    db: form_data["internal_db_name"]?.toString(),
                 },
             },
         } as ConfigStruct;
 
         if (
-            pipe(
-                req.databases_conn.internal,
-                entries,
-                find(([_, value]) => value === undefined || value.length === 0),
-                Boolean,
+            Object.values(req.databases_conn.internal).some(
+                (value) => value === undefined || value.length === 0,
             )
         ) {
             // @ts-ignore

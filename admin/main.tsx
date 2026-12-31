@@ -11,6 +11,8 @@ import ModifyEndpoint from "@admin/endpoints/Modify";
 import ListTests from "@admin/tests/List";
 
 import TestEndpoint from "@admin/tests/Test";
+import ComposedTests from "@admin/tests/Composed";
+import ModifyComposedTest from "@admin/tests/ComposedModify";
 
 import ListUsers from "@admin/users/List";
 import ModifyUser from "@admin/users/Modify";
@@ -40,6 +42,11 @@ render(
                     <Route path="/*" />
                     <Route path="/:name" component={TestEndpoint} />
                     <Route path="/new" component={TestEndpoint} />
+                </Route>
+                <Route path="/composed" component={ComposedTests}>
+                    <Route path="/*" />
+                    <Route path="/:name" component={ModifyComposedTest} />
+                    <Route path="/new" component={ModifyComposedTest} />
                 </Route>
                 <Route path="/users" component={ListUsers}>
                     <Route path="/*" />

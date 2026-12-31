@@ -22,6 +22,38 @@ export interface Test {
 
 export type TestsContext = ResourceReturn<Array<TestByFile>, any>;
 
+export type ComposedTestByFile = {
+    path: string | null;
+    composed_test: ComposedTest;
+};
+
+export interface ComposedTest {
+    name: string;
+
+    description?: string;
+
+    /** Names of the tests, in the order they are executed. */
+    steps: Array<string>;
+}
+
+export const composed_fetcher = async (): Promise<
+    Array<ComposedTestByFile>
+> => {
+    const res = await fetch("/api/internal/admin/tests/composed");
+
+    if (res.status === 200) {
+        const data = (await res.json()) as Array<
+            [string | null, Array<ComposedTest>]
+        >;
+
+        return data.flatMap(([path, composed_tests]) =>
+            composed_tests.map((composed_test) => ({ path, composed_test })),
+        );
+    } else {
+        return new Array();
+    }
+};
+
 export const fetcher = async (): Promise<Array<TestByFile>> => {
     const res = await fetch("/api/internal/admin/tests");
 
@@ -67,9 +99,9 @@ export const tests_session_fetcher = async (
 
     if (user_id !== undefined && token === undefined) {
         const res = await fetch(
-            `/api/internal/admin/users/session/issue/${user_id!}`,
+            `/api/internal/admin/users/${user_id!}/session`,
             {
-                method: "get",
+                method: "post",
             },
         );
 
@@ -85,12 +117,13 @@ export const tests_session_fetcher = async (
         }
     }
 
-    console.log(user_id, token);
+    if (token === undefined) return null;
 
     const whoami = await fetch("/api/internal/whoami", {
         headers: {
             Authorization: token,
         },
+        credentials: "omit", // Ignore the admin's session cookie.
     });
 
     if (whoami.status === 200) {

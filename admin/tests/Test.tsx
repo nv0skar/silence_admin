@@ -49,7 +49,7 @@ export default (_: RouteSectionProps) => {
     const [tests, { refetch }] = app_cx.get_resource("tests");
     const [endpoints] = app_cx.get_resource("endpoints");
 
-    const [tests_session, { refetch: set_tests_session }] =
+    const [, { refetch: set_tests_session }] =
         app_cx.get_resource("tests_session");
 
     const location = useLocation();
@@ -422,6 +422,29 @@ export default (_: RouteSectionProps) => {
                 replace: false,
                 scroll: false,
             });
+    };
+
+    // Generates and saves the tests of the current endpoint (see `backend::test_generator`).
+    const generate_tests = async () => {
+        const res = await fetch(
+            `/api/internal/admin/tests/generate/${encodeURIComponent(id()!)}`,
+            { method: "post" },
+        );
+
+        const body = await res.json().catch((_) => ({}));
+
+        if (res.ok) {
+            refetch();
+
+            set_alert({
+                value: `Generated ${body["added"].length} tests into \`generated.json\`${body["skipped"].length !== 0 ? ` (${body["skipped"].length} already existed)` : ""}.`,
+            });
+        } else {
+            set_alert({
+                value: body["error"] ?? "Unknown error.",
+                is_error: true,
+            });
+        }
     };
 
     const delete_test = async () => {
@@ -948,6 +971,17 @@ export default (_: RouteSectionProps) => {
                                         ref={delete_test_element}
                                     >
                                         Delete test
+                                    </button>
+                                    <button
+                                        class="btn btn-active hover:text-black hover:btn-info"
+                                        classList={{
+                                            hidden:
+                                                test_by_file() !== undefined ||
+                                                id() === undefined,
+                                        }}
+                                        onClick={generate_tests}
+                                    >
+                                        Generate tests
                                     </button>
                                     <button
                                         id="save_test"

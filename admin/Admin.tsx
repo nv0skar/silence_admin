@@ -278,6 +278,16 @@ export default (props: RouteSectionProps) => {
                                 </A>
                             </li>
                             <li>
+                                <A href="/composed">
+                                    <span class="material-symbols-outlined scale-95">
+                                        playlist_play
+                                    </span>
+                                    <span class="is-drawer-close:hidden">
+                                        Composed
+                                    </span>
+                                </A>
+                            </li>
+                            <li>
                                 <A href="/users">
                                     <span class="material-symbols-outlined scale-95">
                                         group

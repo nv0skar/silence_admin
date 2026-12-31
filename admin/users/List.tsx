@@ -181,9 +181,8 @@ export default (props: RouteSectionProps) => {
                                                 set_table_sort,
                                             ]}
                                         />
-                                        <div class="table-cell">Role</div>
                                         <div class="table-cell rounded-tr-xl!">
-                                            Password
+                                            Role
                                         </div>
                                     </div>
                                 </div>
@@ -223,13 +222,8 @@ export default (props: RouteSectionProps) => {
                                                 <div class="table-cell">
                                                     {user().email}
                                                 </div>
-                                                <div class="table-cell">
+                                                <div class="table-cell pr-4!">
                                                     {user().role ?? "—"}
-                                                </div>
-                                                <div class="table-cell [&_span]:hidden after:content-['********'] after:text-base-content hover:[&_span]:block hover:after:hidden pr-4!">
-                                                    <span>
-                                                        {user().password}
-                                                    </span>
                                                 </div>
                                             </div>
                                         )}
