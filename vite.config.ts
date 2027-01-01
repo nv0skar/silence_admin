@@ -27,8 +27,8 @@ export default defineConfig(({ mode }) => {
             emptyOutDir: true,
             rollupOptions: {
                 input: {
-                    admin: resolve(__dirname, "./admin/index.html"),
-                    auth: resolve(__dirname, "./auth/index.html"),
+                    admin: resolve(import.meta.dirname, "./admin/index.html"),
+                    auth: resolve(import.meta.dirname, "./auth/index.html"),
                 },
             },
         },
